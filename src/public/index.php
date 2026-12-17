@@ -2,6 +2,8 @@
 // FRONT CONTROLLER: todas las peticiones entran por aquí.
 require_once __DIR__ . '/../app/core/Router.php';
 require_once __DIR__ . '/../app/core/ApiResponse.php';
+require_once __DIR__ . '/../app/models/Libro.php';
+require_once __DIR__ . '/../app/data/CsvDataHandler.php';
 require_once __DIR__ . '/../app/controllers/LibroController.php';
 
 // 1. Qué se pide: método HTTP y ruta (sin query string ni barra final)
