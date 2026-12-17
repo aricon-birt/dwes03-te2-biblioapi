@@ -1,0 +1,8 @@
+id,titulo,autor,isbn,genero,anio,disponible
+1,El Quijote,Miguel de Cervantes,9788420412146,Novela,1605,true
+2,Obabakoak,Bernardo Atxaga,9788466318624,Narrativa,1988,true
+3,Cien años de soledad,Gabriel García Márquez,9788437604947,Novela,1967,true
+4,La casa de los espíritus,Isabel Allende,9788401352836,Novela,1982,false
+5,El nombre de la rosa,Umberto Eco,9788426403568,Novela histórica,1980,true
+6,Patria,Fernando Aramburu,9788490663196,Novela,2016,true
+7,Watchmen,Alan Moore,9788417347109,Cómic,1986,false
