@@ -1,0 +1,399 @@
+{
+  "info": {
+    "_postman_id": "455ee72b-6746-40a0-9985-663929083a65",
+    "name": "BiblioAPI - DWES03 TE2",
+    "description": "Consultas HTTP de **BiblioAPI**, el servicio web REST para gestionar el catálogo de libros de una biblioteca (DWES03 - Tarea de Evaluación 2).\n\nEl servicio está programado en PHP con arquitectura MVC y controlador frontal, intercambia los datos en formato JSON y los guarda en el fichero `src/data/libros.csv`.\n\n**Cómo arrancarlo:** desde la raíz del repositorio, `php -S localhost:8000 src/public/index.php`.\n\n**Variables de colección:** `baseUrl` (dirección del servicio), `id` (libro que se consulta en el paso 2) e `idNuevo` (se rellena sola con el id del libro creado en el paso 3).\n\nLas consultas de la carpeta CRUD se ejecutan en orden (pasos 1 a 5). La carpeta Gestión de errores muestra las respuestas ante peticiones incorrectas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33488187"
+  },
+  "item": [
+    {
+      "name": "CRUD de libros",
+      "item": [
+        {
+          "name": "Paso 1: Obtener todos los libros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "**GET All.** Devuelve la lista completa de libros del catálogo, leída del fichero `libros.csv`. Es una operación de solo lectura.\n\n**Respuesta esperada:** `200 OK` con la estructura común (`status`, `code`, `message`, `data`) y, en `data`, la lista de libros."
+          },
+          "response": []
+        },
+        {
+          "name": "Paso 2: Obtener un libro por su ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{id}}"
+              ]
+            },
+            "description": "**GET byID.** Devuelve únicamente el libro cuyo `id` coincide con el de la URL (ruta dinámica `/libros/{id}`). El valor se toma de la variable de colección `id`.\n\n**Respuesta esperada:** `200 OK` con el libro en `data`."
+          },
+          "response": []
+        },
+        {
+          "name": "Paso 3: Crear un libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "    pm.collectionVariables.set(\"idNuevo\", json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"titulo\": \"Rayuela\",\n    \"autor\": \"Julio Cortázar\",\n    \"isbn\": \"9788437604572\",\n    \"genero\": \"Novela\",\n    \"anio\": 1963,\n    \"disponible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "**POST.** Crea un libro nuevo con los datos enviados en el cuerpo en formato JSON. El cliente no envía el `id`: lo genera el servicio (último id + 1) y añade el registro al fichero CSV.\n\nCampos obligatorios: `titulo`, `autor`, `isbn`, `genero`, `anio`, `disponible`.\n\n**Respuesta esperada:** `201 Created` con el libro creado, incluido su nuevo `id`. El id se guarda en la variable `idNuevo` para usarlo en los pasos 4 y 5."
+          },
+          "response": []
+        },
+        {
+          "name": "Paso 4: Modificar un libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"titulo\": \"Rayuela\",\n    \"autor\": \"Julio Cortázar\",\n    \"isbn\": \"9788437604572\",\n    \"genero\": \"Novela\",\n    \"anio\": 1963,\n    \"disponible\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{idNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{idNuevo}}"
+              ]
+            },
+            "description": "**PUT.** Sustituye los datos del libro indicado en la URL por los enviados en el cuerpo en JSON (en el ejemplo, se marca como no disponible). El servicio localiza el registro, lo actualiza y reescribe el fichero CSV.\n\n**Respuesta esperada:** `200 OK` con el libro actualizado."
+          },
+          "response": []
+        },
+        {
+          "name": "Paso 5: Eliminar un libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{idNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{idNuevo}}"
+              ]
+            },
+            "description": "**DELETE.** Elimina del fichero CSV el libro indicado en la URL.\n\n**Respuesta esperada:** `204 No Content`, sin cuerpo."
+          },
+          "response": []
+        }
+      ],
+      "description": "Los cinco endpoints del servicio: GET All, GET byID, POST, PUT y DELETE."
+    },
+    {
+      "name": "Gestión de errores",
+      "item": [
+        {
+          "name": "Error: libro inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "99"
+              ]
+            },
+            "description": "Se pide un libro con un `id` que no existe.\n\n**Respuesta esperada:** `404 Not Found` con `status: error`, un mensaje descriptivo y `data: null`."
+          },
+          "response": []
+        },
+        {
+          "name": "Error: ID inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "abc"
+              ]
+            },
+            "description": "El `id` de la URL no es un número entero positivo.\n\n**Respuesta esperada:** `400 Bad Request` con el mensaje «ID inválido»."
+          },
+          "response": []
+        },
+        {
+          "name": "Error: ruta no encontrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "description": "Se pide una ruta que no está definida en la tabla de rutas del Router.\n\n**Respuesta esperada:** `404 Not Found` con el mensaje «Ruta no encontrada»."
+          },
+          "response": []
+        },
+        {
+          "name": "Error: faltan campos obligatorios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"titulo\": \"Libro incompleto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "Se intenta crear un libro sin todos los campos obligatorios.\n\n**Respuesta esperada:** `400 Bad Request` indicando qué campos faltan."
+          },
+          "response": []
+        },
+        {
+          "name": "Error: eliminar un libro que ya no existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{idNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{idNuevo}}"
+              ]
+            },
+            "description": "Se repite el borrado del libro eliminado en el paso 5.\n\n**Respuesta esperada:** `404 Not Found`, porque el libro ya no existe."
+          },
+          "response": []
+        }
+      ],
+      "description": "Respuestas del servicio ante rutas no definidas, IDs inválidos o inexistentes y datos incompletos."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "id",
+      "value": "3"
+    },
+    {
+      "key": "idNuevo",
+      "value": "8"
+    }
+  ]
+}
